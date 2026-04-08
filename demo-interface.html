@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Disaster Management App - Full Interface</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        /* All previous CSS here - exact copy from before */
+        
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            margin: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+        
+        .app {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+        }
+        
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin: 0;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+        }
+        
+        .tabs {
+            display: flex;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            padding: 10px;
+            margin-bottom: 30px;
+            backdrop-filter: blur(10px);
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.3);
+            border: none;
+            border-radius: 15px;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: white;
+            font-weight: bold;
+            margin: 0 5px;
+        }
+        
+        .tab.active {
+            background: white;
+            color: #333;
+            transform: scale(1.05);
+        }
+        
+        .content {
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+        }
+        
+        .sos-btn {
+            background: linear-gradient(45deg, #ff4757, #ff6b7a);
+            color: white;
+            border: none;
+            padding: 20px 40px;
+            font-size: 1.5em;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(255, 71, 87, 0.4);
+            display: block;
+            margin: 0 auto;
+        }
+        
+        .sos-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 71, 87, 0.6);
+        }
+        
+        .map-placeholder {
+            height: 400px;
+            background: #e3f2fd;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.2em;
+            color: #1976d2;
+            margin: 20px 0;
+            flex-direction: column;
+        }
+        
+        .report-form {
+            display: grid;
+            gap: 20px;
+        }
+        
+        input,
+        select,
+        textarea,
+        button {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+        }
+        
+        button {
+            background: #4caf50;
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s;
+            font-weight: bold;
+        }
+        
+        button:hover {
+            background: #45a049;
+        }
+        
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        
+        .report-card {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .lang-toggle {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+    </style>
+</head>
+
+<body>
+    <div id="root"></div>
+    <script type="text/babel">
+        const { useState, useEffect } = React; const App = () => { const [activeTab, setActiveTab] = useState("home"); const [lang, setLang] = useState("en"); const [position, setPosition] = useState(null); const [reports, setReports] = useState([]); const t
+        = key => { const trans = { en: { home: 'Home', map: 'Map', report: 'Report', sos: 'SOS Emergency', title: 'Disaster Management System' }, hi: { home: 'होम', map: 'मानचित्र', report: 'रिपोर्ट', sos: 'SOS आपातकाल', title: 'आपदा प्रबंधन प्रणाली'
+        } }; return trans[lang][key] || key; }; useEffect(() => { navigator.geolocation.getCurrentPosition(pos => { setPosition({ lat: pos.coords.latitude, lng: pos.coords.longitude }); }, () => {}, { enableHighAccuracy: true }); }, []); const sendSOS
+        = () => { const url = position ? `https://www.google.com/maps/search/?api=1&query=${position.lat},${position.lng}` : 'https://www.google.com/maps'; window.open(url); alert(lang === 'hi' ? 'SOS भेज दिया! लोकेशन शेयर।' : 'SOS sent! Location shared.');
+        }; const addReport = e => { e.preventDefault(); const formData = new FormData(e.target); const newReport = { category: formData.get('category'), desc: formData.get('desc'), location: position ? `${position.lat.toFixed(4)}, ${position.lng.toFixed(4)}`
+        : 'Current', time: new Date().toLocaleString() }; setReports([newReport, ...reports]); e.target.reset(); }; return (
+        <div className="app">
+            <button className="lang-toggle" onClick={()=> setLang(lang === 'en' ? 'hi' : 'en')}>
+        {lang === 'en' ? 'हिंदी' : 'EN'}
+      </button>
+            <div className="header">
+                <h1>{t('title')}</h1>
+            </div>
+            <div className="tabs">
+                <button className={activeTab==='home' ? 'tab active' : 'tab'} onClick={()=> setActiveTab('home')}>
+          {t('home')}
+        </button>
+                <button className={activeTab==='map' ? 'tab active' : 'tab'} onClick={()=> setActiveTab('map')}>
+          {t('map')}
+        </button>
+                <button className={activeTab==='report' ? 'tab active' : 'tab'} onClick={()=> setActiveTab('report')}>
+          {t('report')}
+        </button>
+            </div>
+            <div className="content">
+                {activeTab === 'home' && (
+                <div>
+                    <div style={{textAlign: 'center', marginBottom: '40px'}}>
+                        <button className="sos-btn" onClick={sendSOS}>
+                {t('sos')}
+              </button>
+                    </div>
+                    <div className="reports-grid">
+                        {reports.map((r, i) => (
+                        <div key={i} className="report-card">
+                            <h3>{r.category}</h3>
+                            <p>{r.desc}</p>
+                            <small>{r.location} - {r.time}</small>
+                        </div>
+                        ))} {reports.length === 0 &&
+                        <p style={{textAlign: 'center', color: '#666'}}>No reports yet. Submit one!</p>}
+                    </div>
+                </div>
+                )} {activeTab === 'map' && (
+                <div className="map-placeholder">
+                    <div>📍 {position ? `Lat: ${position.lat.toFixed(4)}, Lng: ${position.lng.toFixed(4)}` : 'Allow location access'}</div>
+                    <div>Click SOS to open in Google Maps</div>
+                </div>
+                )} {activeTab === 'report' && (
+                <form className="report-form" onSubmit={addReport}>
+                    <select name="category">
+              <option>Flood / बाढ़</option>
+              <option>Earthquake / भूकंप</option>
+              <option>Fire / आग</option>
+              <option>Other</option>
+            </select>
+                    <textarea name="desc" placeholder="Describe disaster..." rows="5" required></textarea>
+                    <button type="submit">Submit Report / रिपोर्ट भेजें</button>
+                </form>
+                )}
+            </div>
+        </div>
+        ); }; ReactDOM.render(
+
+        <App />, document.getElementById('root'));
+    </script>
+</body>
+
+</html>
